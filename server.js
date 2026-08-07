@@ -1,7 +1,9 @@
 const Express = require('express')
+const connectDB = require('./config/connect')
 const app = Express()
 app.use(Express.json())
 const PORT = process.env.PORT || 3000
+const studentRoutes = require('./routes/studentRoute')
 
 function calculateAge(dateOfBirth) {
   const [day, month, year] = dateOfBirth.split('-')
@@ -55,129 +57,8 @@ let students = [{
 }] // in memory students Data for testing
 
 //add a new student
-app.post('/api/students', (req, res) => {
-  try {
-    //dateOfBirth should be dd-mm-yy
-    //level should be a number between 1 and 6
-    const {name, email, phoneNumber, level, dateOfBirth} = req.body
-    if(!name || !email || !phoneNumber || !dateOfBirth || !level)
-      return res.status(400).json({success: false, message: 'Insufficient details'})
-
-    if(level < 1 || level > 6)
-      return res.status(400).json({success: false, message: 'Level should be between 1 and 6'})
-
-    const foundStudent = students.find(student => `${student.name}` === `${name}`)
-
-    if(foundStudent) 
-      return res.status(409).json({success: false, message: 'This student already exists', data: foundStudent})
-    
-    const newStudent = {
-      id: Date.now(),
-      name,
-      email,
-      phoneNumber,
-      age: calculateAge(dateOfBirth),
-      level,
-      dateOfBirth
-    }
-
-    students.push(newStudent)
-    return res.status(201).json({success: true, data: newStudent})
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message || 'Server Error'
-    })
-  }
-  
-})
-
-app.get('/api/students', (req, res) => {
-  try {
-    return res.status(200).json({success: true, data: students})
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message || 'Server Error'
-    })
-  }
-})
-
-
-
-app.put('/api/students/:id', (req, res) => {
-  try {
-    const {name, email, phoneNumber, dateOfBirth, level} = req.body
-    const {id} = req.params
-    if(!id) 
-      return res.status(400).json({success: false, message: 'Missing required credentials'})
-    
-    const foundStudent = students.find(student => `${student.id}` === `${id}`)
-
-    //error handling for noStudent found
-    if(!foundStudent) 
-      return res.status(404).json({success: false, message: "Student's Data does not exist"})
-
-    if(level && (level < 1 || level > 6))
-      return res.status(400).json({success: false, message: 'Level should be between 1 and 6'})
-
-    //check for which data is to be updated
-    if(name) foundStudent.name = name
-    if(email) foundStudent.email = email
-    if(phoneNumber) foundStudent.phoneNumber = phoneNumber
-    if(dateOfBirth) {
-      foundStudent.dateOfBirth = dateOfBirth
-      foundStudent.age = calculateAge(dateOfBirth)
-    }
-    if(level) foundStudent.level = level
-
-    return res.status(200).json({success: true, updated: {name, email, phoneNumber, dateOfBirth, level}})
-  } catch (error) {
-   return res.status(500).json({
-    success: false,
-    message: error.message || 'Server Error'
-   }) 
-  }
-})
-
-app.get('/api/students/:id', (req, res) => {
-  try {
-    const {id} = req.params
-    
-    if(!id) return res.status(400).json({success: false, message: 'Missing required parameters'})
-    
-    const foundStudent = students.find(student => `${student.id}` === `${id}`)
-
-    if(!foundStudent) return res.status(404).json({success: false, message: "Student's Data does not exist"})
-
-    return res.status(200).json({success: true, data: foundStudent})
-  } catch (error) {
-    return res.status(500).json({
-      success: false, 
-      message: error.message || 'Server error'
-    })
-  }
-})
-
-app.delete('/api/students/:id', (req, res) => {
-  try {
-    const {id} = req.params
-    if(!id) return res.status(400).json({success: false, message: 'Missing required parameters'})
-
-    const foundStudent = students.find(student => `${student.id}` === `${id}`)
-
-    if(!foundStudent) return res.status(404).json({success: false, message: "Student's Data does not exist"})
-    
-    students = students.filter(student => `${student.id}` !== `${id}`)
-    return res.status(200).json({success: true, message: 'Data deleted successfully'})
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message || 'Server Error'
-    })
-  }
-})
-
+app.use('/api/v1', studentRoutes)
 app.listen(PORT, () => {
+  connectDB()
   console.log(`Server is running on http://localhost:${PORT}`)
 })

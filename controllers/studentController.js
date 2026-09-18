@@ -1,5 +1,17 @@
 const Student = require('../models/students')
 
+function calculateAge(dateOfBirth) {
+  const [day, month, year] = dateOfBirth.split('-')
+  const dob = new Date(`${year}-${month}-${day}`)
+  const today = new Date()
+  let age = today.getFullYear() - dob.getFullYear()
+  const monthDiff = today.getMonth() - dob.getMonth()
+
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) age--
+
+  return age
+}
+
 const addStudent = async (req, res) => {
   try {
     //dateOfBirth should be dd-mm-yy
@@ -17,7 +29,6 @@ const addStudent = async (req, res) => {
       return res.status(409).json({success: false, message: 'This student already exists', data: foundStudent})
     
     const newStudent = {
-      id: Date.now(),
       name,
       email,
       phoneNumber,

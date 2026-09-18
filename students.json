@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "name": "Amina Yusuf",
+    "level": 2,
+    "age": 8,
+    "dateOfBirth": "14-03-2018",
+    "email": "amina.yusuf@example.com",
+    "phoneNumber": "08012345678",
+    "gender": "female"
+  },
+  {
+    "id": 2,
+    "name": "Chinedu Kingsley",
+    "level": 4,
+    "age": 10,
+    "dateOfBirth": "02-08-2016",
+    "email": "chinedu.okafor@example.com",
+    "phoneNumber": "08123456722",
+    "gender": "male"
+  },
+  {
+    "id": 3,
+    "name": "Zainab Ibrahim",
+    "level": 1,
+    "age": 6,
+    "dateOfBirth": "18-11-2019",
+    "email": "zainab.ibrahim@example.com",
+    "phoneNumber": "07098765432",
+    "gender": "female"
+  },
+  {
+    "id": 4,
+    "name": "Tunde Adebayo",
+    "level": 3,
+    "age": 9,
+    "dateOfBirth": "10-05-2017",
+    "email": "tunde.adebayo@example.com",
+    "phoneNumber": "09011223344",
+    "gender": "male"
+  }
+]
